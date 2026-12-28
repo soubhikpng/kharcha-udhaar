@@ -54,18 +54,14 @@ jobs:
       - name: Publish public GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.0' }}
-          name: "Kharcha & Udhaar v1.1.0 (Secured + Dark & Light Theme)"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.2.0' }}
+          name: "Kharcha & Udhaar v1.2.0 (Custom 2D Logo + Secured)"
           body: |
-            100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app — hardened using production security checks.
+            100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app.
 
-            ### What's New in v1.1.0
-            - Strict Content Security Policy (`script-src 'self'`, zero inline scripts) & XSS escaping.
-            - CSV formula injection protection (`=`, `+`, `-`, `@` neutralized).
-            - 5 MB JSON import limit, schema/bounds validation, and prototype-pollution blocking.
-            - Double-tap save locks (idempotency) & 150ms debounced search.
-            - Privacy & Security summary inside **Vault**.
-            - Automated unit tests (`npm test`) run before every APK build.
+            ### What's New in v1.2.0
+            - Custom minimalist 2D emerald wallet & Rupee (`₹`) launcher icon + dark splash screens across Android & PWA.
+            - Includes all **v1.1.0** security hardening (strict CSP, CSV formula protection, 5 MB import limit, idempotent saves, automated CI tests).
             - Dark & Light theme toggle + native Android offline **Udhaar Reminders**.
 
             ### Download & Install
