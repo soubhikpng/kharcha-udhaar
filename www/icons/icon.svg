@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#070a0b"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="#0f1517" stroke="rgba(16,185,129,0.28)" stroke-width="6"/>
+  <!-- Minimalist geometric ledger bars -->
+  <rect x="132" y="346" width="248" height="22" rx="11" fill="#1e2a2d"/>
+  <rect x="132" y="346" width="160" height="22" rx="11" fill="#10b981"/>
+  <!-- Crisp Rupee symbol -->
+  <path d="M180 140h152M180 198h152M210 140c44 0 72 24 72 58s-28 58-72 58h-30l98 86" fill="none" stroke="#34d399" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle dot accent -->
+  <circle cx="352" cy="357" r="11" fill="#2dd4bf"/>
+</svg>

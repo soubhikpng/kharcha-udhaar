@@ -1,0 +1,17 @@
+{
+  "appId": "in.kharchaudhaar.app",
+  "appName": "Kharcha & Udhaar",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#070a0b",
+  "android": {
+    "backgroundColor": "#070a0b",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#10b981",
+      "sound": "default"
+    }
+  }
+}
