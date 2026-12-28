@@ -27,9 +27,14 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies & sync Capacitor
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run automated security & math tests
+        run: npm test
+
+      - name: Sync Capacitor Android project
         run: |
-          npm install
           npm run build:www
           npx cap sync android
 
@@ -49,17 +54,19 @@ jobs:
       - name: Publish public GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          name: "Kharcha & Udhaar v1.0.0 (Dark + Light Theme)"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.0' }}
+          name: "Kharcha & Udhaar v1.1.0 (Secured + Dark & Light Theme)"
           body: |
-            100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app.
+            100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app — hardened using production security checks.
 
-            ### Features
-            - Zero backend, zero login, zero ads, zero analytics — all data stays locally on your phone (IndexedDB).
-            - Exact integer paise math (INR ₹) — zero rounding bugs.
-            - **Dark & Light Theme** toggle in the top bar & Vault.
-            - Automatic local Android **Udhaar Reminders** (`Lena hai` / `Dena hai`) via native AlarmManager.
-            - JSON backup/restore & CSV export.
+            ### What's New in v1.1.0
+            - Strict Content Security Policy (`script-src 'self'`, zero inline scripts) & XSS escaping.
+            - CSV formula injection protection (`=`, `+`, `-`, `@` neutralized).
+            - 5 MB JSON import limit, schema/bounds validation, and prototype-pollution blocking.
+            - Double-tap save locks (idempotency) & 150ms debounced search.
+            - Privacy & Security summary inside **Vault**.
+            - Automated unit tests (`npm test`) run before every APK build.
+            - Dark & Light theme toggle + native Android offline **Udhaar Reminders**.
 
             ### Download & Install
             Download **`Kharcha-Udhaar.apk`** below and open it on your Android phone. Allow Notification permission when prompted.

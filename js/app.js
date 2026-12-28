@@ -19,6 +19,7 @@ import {
 } from './money.js';
 import { icon } from './icons.js';
 import {
+  MAX_IMPORT_BYTES,
   backupFilename,
   buildCSV,
   shareOrDownloadFile,
@@ -69,6 +70,8 @@ const state = {
   deferredInstallPrompt: null,
   toastTimer: null,
   clearStep: 0,
+  isSaving: false,
+  searchTimer: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -393,19 +396,22 @@ function renderKharcha() {
     ${listHTML}
   `;
 
-  // Preserve search input focus if user is actively typing
+  // Debounced search input (150ms) to keep rapid typing smooth on large ledgers
   const searchEl = $('expense-search');
   if (searchEl) {
     searchEl.addEventListener('input', (ev) => {
       state.searchQuery = ev.target.value;
       state.renderLimit = PAGE_SIZE;
       const pos = ev.target.selectionStart;
-      renderKharcha();
-      const next = $('expense-search');
-      if (next) {
-        next.focus();
-        try { next.setSelectionRange(pos, pos); } catch {}
-      }
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        renderKharcha();
+        const next = $('expense-search');
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch {}
+        }
+      }, 150);
     });
   }
 
@@ -760,6 +766,17 @@ async function renderVault() {
       </ol>
     </div>
 
+    <div class="card">
+      <h2 class="card-title">
+        <span>Privacy &amp; Security</span>
+        <span class="local-badge">v1.1.0</span>
+      </h2>
+      <p class="card-muted-text" style="margin-bottom:10px;">
+        Strict CSP (<code style="font-size:12px;">script-src 'self'</code>), CSV formula protection, 5 MB import limit, and zero telemetry or cloud servers.
+      </p>
+      <button type="button" class="btn btn-sm btn-block" data-action="open-privacy">${icon('shield', 15)} View Privacy Policy &amp; Safety Info</button>
+    </div>
+
     <div class="card" style="border-color:var(--danger-border);">
       <h2 class="card-title text-rose">Danger Zone</h2>
       <p class="card-muted-text" style="margin-bottom:10px;">Export a JSON backup first. Clearing wipes all expenses, udhaar, and people from this device.</p>
@@ -978,32 +995,40 @@ function openExpenseSheet(existing = null) {
 }
 
 async function saveExpense(existing) {
+  if (state.isSaving) return;
   const paise = parseRupeesToPaise(state.amountStr);
   const errEl = $('sheet-error');
   if (!paise) {
     if (errEl) errEl.textContent = 'Enter a valid amount greater than ₹0.';
     return;
   }
-  const date = $('exp-date').value || todayISO();
-  const note = ($('exp-note').value || '').trim().slice(0, 120);
-  const now = Date.now();
+  state.isSaving = true;
+  const btn = $('btn-save-expense');
+  if (btn) btn.disabled = true;
+  try {
+    const date = $('exp-date').value || todayISO();
+    const note = ($('exp-note').value || '').trim().slice(0, 120);
+    const now = Date.now();
 
-  const record = {
-    id: existing ? existing.id : genId('exp'),
-    amountPaise: paise,
-    category: state.selectedCat,
-    note,
-    date,
-    month: date.slice(0, 7),
-    createdAt: existing ? existing.createdAt : now,
-    updatedAt: now,
-  };
+    const record = {
+      id: existing ? existing.id : genId('exp'),
+      amountPaise: paise,
+      category: state.selectedCat,
+      note,
+      date,
+      month: date.slice(0, 7),
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+    };
 
-  state.lastCategory = state.selectedCat;
-  await db.putExpense(record);
-  closeSheet();
-  await reloadData();
-  toast(existing ? 'Expense updated' : `Saved ${formatPaise(paise)}`, 'success');
+    state.lastCategory = state.selectedCat;
+    await db.putExpense(record);
+    closeSheet();
+    await reloadData();
+    toast(existing ? 'Expense updated' : `Saved ${formatPaise(paise)}`, 'success');
+  } finally {
+    state.isSaving = false;
+  }
 }
 
 /* ---------- Add / Edit Udhaar Sheet ---------- */
@@ -1082,6 +1107,7 @@ function openUdhaarSheet({ personId = null, existing = null } = {}) {
 }
 
 async function saveUdhaar(existing) {
+  if (state.isSaving) return;
   const errEl = $('sheet-error');
   const paise = parseRupeesToPaise(state.amountStr);
   if (!paise) {
@@ -1095,39 +1121,46 @@ async function saveUdhaar(existing) {
     return;
   }
 
-  const nameLower = rawName.toLowerCase();
-  let person = state.people.find((p) => p.nameLower === nameLower);
-  if (!person) {
-    person = {
-      id: genId('per'),
-      name: rawName,
-      nameLower,
-      createdAt: Date.now(),
+  state.isSaving = true;
+  const btn = $('btn-save-udhaar');
+  if (btn) btn.disabled = true;
+  try {
+    const nameLower = rawName.toLowerCase();
+    let person = state.people.find((p) => p.nameLower === nameLower);
+    if (!person) {
+      person = {
+        id: genId('per'),
+        name: rawName,
+        nameLower,
+        createdAt: Date.now(),
+      };
+      await db.putPerson(person);
+    }
+
+    const date = $('udhaar-date').value || todayISO();
+    const note = ($('udhaar-note').value || '').trim().slice(0, 120);
+    const now = Date.now();
+
+    const record = {
+      id: existing ? existing.id : genId('udh'),
+      personId: person.id,
+      direction: state.udhaarDir,
+      amountPaise: paise,
+      note,
+      date,
+      month: date.slice(0, 7),
+      isSettlement: existing ? Boolean(existing.isSettlement) : false,
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
     };
-    await db.putPerson(person);
+
+    await db.putUdhaar(record);
+    closeSheet();
+    await reloadData();
+    toast(existing ? 'Udhaar updated' : `Saved for ${person.name}`, 'success');
+  } finally {
+    state.isSaving = false;
   }
-
-  const date = $('udhaar-date').value || todayISO();
-  const note = ($('udhaar-note').value || '').trim().slice(0, 120);
-  const now = Date.now();
-
-  const record = {
-    id: existing ? existing.id : genId('udh'),
-    personId: person.id,
-    direction: state.udhaarDir,
-    amountPaise: paise,
-    note,
-    date,
-    month: date.slice(0, 7),
-    isSettlement: existing ? Boolean(existing.isSettlement) : false,
-    createdAt: existing ? existing.createdAt : now,
-    updatedAt: now,
-  };
-
-  await db.putUdhaar(record);
-  closeSheet();
-  await reloadData();
-  toast(existing ? 'Udhaar updated' : `Saved for ${person.name}`, 'success');
 }
 
 /* ---------- Person History & One-Tap Settle Sheet ---------- */
@@ -1498,6 +1531,21 @@ function setupEvents() {
     } else if (action === 'import-json') {
       $('import-file-input').value = '';
       $('import-file-input').click();
+    } else if (action === 'open-privacy') {
+      openSheet('Privacy & Security', `
+        <p class="card-muted-text"><strong style="color:var(--text-primary)">100% Local-Only Storage:</strong> All expenses, udhaar balances, and people names are saved exclusively in this device's IndexedDB. There is no backend server, no login, no ads, no cookies, and zero analytics.</p>
+        <p class="card-muted-text"><strong style="color:var(--text-primary)">Security Protections (v1.1.0):</strong></p>
+        <ul class="install-steps">
+          <li>Strict Content Security Policy (<code style="font-size:12px;">script-src 'self'</code>) with zero inline scripts.</li>
+          <li>All user notes and names are HTML-escaped against XSS.</li>
+          <li>CSV exports neutralize spreadsheet formula injection (<code style="font-size:12px;">= + - @</code>).</li>
+          <li>JSON imports enforce a 5 MB cap, strict integer-paise checks, and block prototype-pollution keys.</li>
+          <li>Double-tap save locks prevent duplicate transactions.</li>
+        </ul>
+        <p class="card-muted-text"><strong style="color:var(--text-primary)">Your Data Rights:</strong> Export a JSON or CSV copy anytime from Vault, or permanently wipe everything with double-confirmation <em>Clear Local Data</em>.</p>
+        <button type="button" class="btn btn-primary btn-block" id="btn-close-privacy">Got it</button>
+      `, { kind: 'privacy' });
+      $('btn-close-privacy').addEventListener('click', closeSheet);
     } else if (action === 'clear-data-start') {
       openClearDataSheet();
     } else if (action === 'trigger-install' && state.deferredInstallPrompt) {
@@ -1634,10 +1682,14 @@ function setupEvents() {
     }
   });
 
-  // JSON import file handler
+  // JSON import file handler with strict 5 MB size check
   $('import-file-input').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      toast('File too large (max 5 MB backup allowed).', 'error');
+      return;
+    }
     try {
       const text = await file.text();
       const res = validateBackupJSON(text);

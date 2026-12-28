@@ -1,13 +1,29 @@
 /**
- * Backup export (JSON & CSV), strict import validation, and Web Share API helper.
+ * Backup export (JSON & CSV), strict hardened import validation, and Web Share API helper.
+ * Hardened against:
+ *  - CSV formula injection (Excel/Sheets CWE-1236)
+ *  - Oversized file uploads (5 MB limit)
+ *  - Prototype pollution keys (__proto__, constructor, prototype)
+ *  - Non-integer/negative/overflow paise amounts
+ *  - Orphan personId references
  */
 
 import { CATEGORY_MAP, paiseToDecimalString, todayISO } from './money.js';
 
 const VALID_CATS = new Set(Object.keys(CATEGORY_MAP));
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024; // 5 MB hard cap
+export const MAX_RECORDS_PER_STORE = 50000;
+const MAX_PAISE = 99999999999; // ~₹99.99 crore safety bound
+const DANGEROUS_ID_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
+/**
+ * Neutralize spreadsheet formula injection and apply RFC 4180 escaping.
+ */
 function csvCell(val) {
-  const s = String(val ?? '');
+  let s = String(val ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   if (/[",\n\r]/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }
@@ -56,7 +72,6 @@ export function buildCSV(expenses, people, udhaar) {
 export async function shareOrDownloadFile(content, filename, mimeType) {
   const blob = new Blob([content], { type: mimeType });
 
-  // Try Web Share API with files on mobile if supported
   if (typeof navigator !== 'undefined' && typeof navigator.canShare === 'function') {
     try {
       const file = new File([blob], filename, { type: mimeType });
@@ -69,11 +84,9 @@ export async function shareOrDownloadFile(content, filename, mimeType) {
       }
     } catch (err) {
       if (err && err.name === 'AbortError') return 'cancelled';
-      // Fall through to normal download
     }
   }
 
-  // Standard offline download fallback
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -90,19 +103,33 @@ export function backupFilename(ext) {
   return `kharcha-udhaar-backup-${todayISO()}.${ext}`;
 }
 
+function isSafeId(id) {
+  return typeof id === 'string' && id.length >= 1 && id.length <= 120 && !DANGEROUS_ID_KEYS.has(id);
+}
+
 /**
  * Strictly validate an imported JSON backup payload.
  * Returns { ok: true, data: { expenses, people, udhaar }, summary } or { ok: false, error }.
  */
 export function validateBackupJSON(rawText) {
+  if (typeof rawText !== 'string') {
+    return { ok: false, error: 'Invalid backup content.' };
+  }
+  if (rawText.length > MAX_IMPORT_BYTES) {
+    return { ok: false, error: 'Backup file exceeds the 5 MB safety limit.' };
+  }
+
   let parsed;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(rawText, (key, value) => {
+      if (DANGEROUS_ID_KEYS.has(key)) return undefined;
+      return value;
+    });
   } catch {
     return { ok: false, error: 'File is not valid JSON.' };
   }
 
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false, error: 'Backup file structure is invalid.' };
   }
 
@@ -114,15 +141,22 @@ export function validateBackupJSON(rawText) {
   if (!rawExp) {
     return { ok: false, error: 'Missing expenses array in backup file.' };
   }
+  if (
+    rawExp.length > MAX_RECORDS_PER_STORE ||
+    rawUdh.length > MAX_RECORDS_PER_STORE ||
+    rawPpl.length > 5000
+  ) {
+    return { ok: false, error: 'Backup contains too many records for safe import.' };
+  }
 
   const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const isMonth = (s) => typeof s === 'string' && /^\d{4}-\d{2}$/.test(s);
-  const isPosPaise = (n) => Number.isSafeInteger(n) && n > 0;
+  const isPosPaise = (n) => Number.isSafeInteger(n) && n > 0 && n <= MAX_PAISE;
 
   const people = [];
   const peopleIds = new Set();
   for (const p of rawPpl) {
-    if (!p || typeof p.id !== 'string' || typeof p.name !== 'string' || !p.name.trim()) {
+    if (!p || !isSafeId(p.id) || typeof p.name !== 'string' || !p.name.trim()) {
       return { ok: false, error: 'Backup contains an invalid person record.' };
     }
     const cleanName = p.name.trim().slice(0, 60);
@@ -137,7 +171,7 @@ export function validateBackupJSON(rawText) {
 
   const expenses = [];
   for (const e of rawExp) {
-    if (!e || typeof e.id !== 'string' || !isPosPaise(e.amountPaise) || !isDate(e.date)) {
+    if (!e || !isSafeId(e.id) || !isPosPaise(e.amountPaise) || !isDate(e.date)) {
       return { ok: false, error: 'Backup contains an invalid expense record (check integer paise and date).' };
     }
     const cat = VALID_CATS.has(e.category) ? e.category : 'other';
@@ -158,8 +192,8 @@ export function validateBackupJSON(rawText) {
   for (const u of rawUdh) {
     if (
       !u ||
-      typeof u.id !== 'string' ||
-      typeof u.personId !== 'string' ||
+      !isSafeId(u.id) ||
+      !isSafeId(u.personId) ||
       (u.direction !== 'diya' && u.direction !== 'liya') ||
       !isPosPaise(u.amountPaise) ||
       !isDate(u.date)
