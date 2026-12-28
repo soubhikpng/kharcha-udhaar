@@ -1270,3 +1270,63 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   Light Theme (High-Contrast Crisp Paper & Deep Emerald)
+   ============================================================ */
+
+[data-theme="light"] {
+  --bg-backdrop: #e9efed;
+  --bg-void: #f5f8f7;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #ecf2f0;
+  --bg-surface-3: #e1eae7;
+
+  --border: rgba(11, 27, 24, 0.09);
+  --border-strong: rgba(11, 27, 24, 0.16);
+
+  --text-primary: #0b1b18;
+  --text-secondary: #3b534e;
+  --text-muted: #56706b;
+
+  --accent: #059669;
+  --accent-bright: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.10);
+  --accent-border: rgba(5, 150, 105, 0.30);
+
+  --teal: #0f766e;
+  --teal-soft: rgba(15, 118, 110, 0.10);
+
+  --danger: #e11d48;
+  --danger-bright: #be123c;
+  --danger-soft: rgba(225, 29, 72, 0.09);
+  --danger-border: rgba(225, 29, 72, 0.28);
+
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.10);
+
+  color-scheme: light;
+}
+
+[data-theme="light"] .btn-primary {
+  color: #ffffff;
+}
+
+[data-theme="light"] .fab {
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.30);
+}
+
+[data-theme="light"] .toast {
+  background: #0f1b19;
+  color: #f2f7f5;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="light"] .sheet-handle span {
+  background: rgba(11, 27, 24, 0.22);
+}
+
+[data-theme="light"] .cat-bar-svg rect:first-child {
+  fill: #e2ebe8;
+}

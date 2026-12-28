@@ -59,6 +59,7 @@ const state = {
   searchQuery: '',
   renderLimit: PAGE_SIZE,
   lastCategory: 'chai',
+  theme: 'dark',
   // Sheet / keypad state
   sheetOpen: false,
   sheetKind: null,
@@ -71,6 +72,32 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
+
+/* ============================================================
+   Theme Engine (Dark / Light)
+   ============================================================ */
+
+function applyTheme(theme) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  state.theme = next;
+  document.documentElement.setAttribute('data-theme', next);
+  try {
+    localStorage.setItem('kharcha_theme', next);
+  } catch {}
+  const metaColor = document.querySelector('meta[name="theme-color"]');
+  if (metaColor) metaColor.setAttribute('content', next === 'light' ? '#f5f8f7' : '#070a0b');
+  const toggleBtn = $('btn-theme-toggle');
+  if (toggleBtn) {
+    toggleBtn.innerHTML = icon(next === 'light' ? 'moon' : 'sun', 17);
+    toggleBtn.setAttribute('aria-label', next === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    toggleBtn.setAttribute('title', next === 'light' ? 'Dark theme' : 'Light theme');
+  }
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === 'light' ? 'dark' : 'light');
+  if (state.tab === 'vault') renderVault();
+}
 
 /* ============================================================
    Error Boundary & Toast
@@ -190,6 +217,10 @@ async function reloadData() {
 function updateHeaderAndNav() {
   $('screen-title').textContent = TITLES[state.tab];
   $('month-label').textContent = formatMonthLabel(state.month);
+
+  // Theme toggle in header
+  const themeBtn = $('btn-theme-toggle');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
   // Month switcher is most relevant on Kharcha & Summary
   const showMonth = state.tab === 'kharcha' || state.tab === 'summary';
@@ -668,6 +699,14 @@ async function renderVault() {
       <p class="card-muted-text" style="margin-top:10px;">
         Ledger data footprint: <strong class="tabular" style="color:var(--text-primary)">${dataKB} KB</strong>. Stored strictly inside this browser's IndexedDB. Nothing is ever uploaded.
       </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Appearance</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn btn-sm ${state.theme === 'dark' ? 'btn-primary' : ''}" data-action="set-theme-dark">${icon('moon', 15)} Dark</button>
+        <button type="button" class="btn btn-sm ${state.theme === 'light' ? 'btn-primary' : ''}" data-action="set-theme-light">${icon('sun', 15)} Light</button>
+      </div>
     </div>
 
     <div class="card">
@@ -1377,6 +1416,10 @@ function setupEvents() {
     renderActiveScreen();
   });
 
+  // Theme toggle in header
+  const themeBtn = $('btn-theme-toggle');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
   // Month switcher
   $('btn-prev-month').addEventListener('click', () => {
     state.month = shiftMonth(state.month, -1);
@@ -1427,7 +1470,13 @@ function setupEvents() {
     const action = actionEl.dataset.action;
 
     if (action === 'open-add-expense') openExpenseSheet();
-    else if (action === 'open-add-udhaar') openUdhaarSheet();
+    else if (action === 'set-theme-dark') {
+      applyTheme('dark');
+      renderVault();
+    } else if (action === 'set-theme-light') {
+      applyTheme('light');
+      renderVault();
+    } else if (action === 'open-add-udhaar') openUdhaarSheet();
     else if (action === 'clear-search') {
       state.searchQuery = '';
       renderKharcha();
@@ -1658,6 +1707,14 @@ function registerSW() {
 }
 
 async function init() {
+  // Restore persisted theme immediately
+  try {
+    const savedTheme = localStorage.getItem('kharcha_theme');
+    applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+  } catch {
+    applyTheme('dark');
+  }
+
   // Support ?tab=udhaar deep link from notifications
   const urlTab = new URLSearchParams(location.search).get('tab');
   if (urlTab && TITLES[urlTab]) state.tab = urlTab;
