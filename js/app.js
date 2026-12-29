@@ -320,16 +320,14 @@ function renderKharcha() {
     listHTML = `
       <div class="empty-state">
         <div class="empty-icon">${icon('wallet', 28)}</div>
-        <h2 class="empty-title">No kharcha in ${escapeHTML(formatMonthLabel(state.month))}</h2>
-        <p class="empty-desc">Tap + to log your first chai, auto, or rashan expense in 2 taps.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-action="open-add-expense">${icon('plus', 16)} Add expense</button>
+        <h2 class="empty-title">No entries yet</h2>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-add-expense">${icon('plus', 16)} Add</button>
       </div>`;
   } else if (filtered.length === 0) {
     listHTML = `
       <div class="empty-state">
-        <h2 class="empty-title">No matching entries</h2>
-        <p class="empty-desc">Try clearing your search or category filter.</p>
-        <button type="button" class="btn btn-sm" data-action="clear-filters">Clear filters</button>
+        <h2 class="empty-title">No matches</h2>
+        <button type="button" class="btn btn-sm" data-action="clear-filters">Clear</button>
       </div>`;
   } else {
     listHTML = groups
@@ -373,20 +371,19 @@ function renderKharcha() {
   sec.innerHTML = `
     <div class="summary-strip">
       <div class="strip-label">
-        <span>Total spent · ${escapeHTML(formatMonthLabel(state.month))}</span>
-        <span class="tabular">${monthItems.length} ${monthItems.length === 1 ? 'entry' : 'entries'}</span>
+        <span>${escapeHTML(formatMonthLabel(state.month))}</span>
+        <span class="tabular">${monthItems.length}</span>
       </div>
       <div class="strip-amount tabular">${formatPaise(totalPaise)}</div>
       <div class="strip-sub">
-        <span>Daily avg <strong class="tabular" style="color:var(--text-primary)">${formatPaise(avgPaise)}</strong></span>
-        <span class="strip-divider"></span>
-        <span>${state.filterCat === 'all' && !q ? 'All categories' : `${filtered.length} shown`}</span>
+        <span>Avg <strong class="tabular" style="color:var(--text-primary)">${formatPaise(avgPaise)}</strong>/day</span>
+        ${state.filterCat !== 'all' || q ? `<span class="strip-divider"></span><span>${filtered.length} shown</span>` : ''}
       </div>
     </div>
 
     <div class="search-wrap">
       ${icon('search', 16)}
-      <input type="search" class="search-input" id="expense-search" placeholder="Search note or category" value="${escapeHTML(state.searchQuery)}" enterkeyhint="search" autocomplete="off" />
+      <input type="search" class="search-input" id="expense-search" placeholder="Search" value="${escapeHTML(state.searchQuery)}" enterkeyhint="search" autocomplete="off" />
       ${state.searchQuery ? `<button type="button" class="search-clear" data-action="clear-search" aria-label="Clear search">${icon('x', 15)}</button>` : ''}
     </div>
 
@@ -438,9 +435,8 @@ function renderUdhaar() {
     peopleHTML = `
       <div class="empty-state">
         <div class="empty-icon">${icon('users', 28)}</div>
-        <h2 class="empty-title">No udhaar ledger yet</h2>
-        <p class="empty-desc">Track money given (Lena) or borrowed (Dena) per person. Balances calculate to the exact paisa.</p>
-        <button type="button" class="btn btn-primary btn-sm" data-action="open-add-udhaar">${icon('plus', 16)} Add udhaar</button>
+        <h2 class="empty-title">No udhaar yet</h2>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-add-udhaar">${icon('plus', 16)} Add</button>
       </div>`;
   } else {
     peopleHTML = `<div class="entry-list">
@@ -495,8 +491,7 @@ function renderUdhaar() {
     </div>
 
     <div class="list-group-header">
-      <span>People ledger (${peopleList.length})</span>
-      <span>Tap to view</span>
+      <span>People (${peopleList.length})</span>
     </div>
     ${peopleHTML}
   `;
@@ -541,7 +536,7 @@ function renderSummary() {
 
   let catHTML = '';
   if (ranked.length === 0) {
-    catHTML = `<p class="card-muted-text">No expenses recorded in ${escapeHTML(formatMonthLabel(state.month))} yet. Add entries on the Kharcha tab to see your breakdown.</p>`;
+    catHTML = `<p class="card-muted-text">No expenses yet</p>`;
   } else {
     catHTML = `<div class="cat-bar-list">
       ${ranked
@@ -585,7 +580,7 @@ function renderSummary() {
             </div>`;
         })
         .join('')
-    : `<p class="card-muted-text">All udhaar accounts are settled.</p>`;
+    : `<p class="card-muted-text">All settled</p>`;
 
   sec.innerHTML = `
     <div class="card">
@@ -703,8 +698,8 @@ async function renderVault() {
           <div class="stat-lbl">People</div>
         </div>
       </div>
-      <p class="card-muted-text" style="margin-top:10px;">
-        Ledger data footprint: <strong class="tabular" style="color:var(--text-primary)">${dataKB} KB</strong>. Stored strictly inside this browser's IndexedDB. Nothing is ever uploaded.
+      <p class="card-muted-text" style="margin-top:10px;text-align:center;">
+        <strong class="tabular" style="color:var(--text-primary)">${dataKB} KB</strong>
       </p>
     </div>
 
@@ -718,70 +713,43 @@ async function renderVault() {
 
     <div class="card">
       <h2 class="card-title">
-        <span style="display:inline-flex;align-items:center;gap:6px;">${icon('bell', 15)} Udhaar Reminders</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">${icon('bell', 15)} Reminders</span>
         <span class="local-badge" style="${permBadgeStyle}">${permBadge}</span>
       </h2>
-      <p class="card-muted-text" style="margin-bottom:10px;">
-        Get local alerts for pending <strong>Lena hai</strong> and <strong>Dena hai</strong> balances. Zero server — stays on your phone.
-      </p>
       <div class="action-stack">
         ${perm === 'granted' && remSettings.enabled
-          ? `<button type="button" class="btn btn-block" data-action="disable-reminders">Turn off reminders</button>`
-          : `<button type="button" class="btn btn-primary btn-block" data-action="enable-reminders" ${perm === 'unsupported' ? 'disabled' : ''}>${icon('bell', 16)} ${perm === 'denied' ? 'Blocked in browser settings' : 'Allow Udhaar reminders'}</button>`}
+          ? `<button type="button" class="btn btn-block" data-action="disable-reminders">Turn off</button>`
+          : `<button type="button" class="btn btn-primary btn-block" data-action="enable-reminders" ${perm === 'unsupported' ? 'disabled' : ''}>${icon('bell', 16)} ${perm === 'denied' ? 'Blocked' : 'Enable'}</button>`}
 
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
           <select class="field-input" id="reminder-interval" aria-label="Reminder frequency" ${perm !== 'granted' ? 'disabled' : ''}>
             ${intervalOptsHTML}
           </select>
-          <button type="button" class="btn btn-sm" data-action="send-test-reminder" style="min-height:44px;white-space:nowrap;">Test now</button>
+          <button type="button" class="btn btn-sm" data-action="send-test-reminder" style="min-height:46px;white-space:nowrap;">Test</button>
         </div>
-        <button type="button" class="btn btn-sm btn-ghost btn-block" data-action="play-coin-sound">${icon('bell', 15)} Preview coin chime sound</button>
+        <button type="button" class="btn btn-sm btn-ghost btn-block" data-action="play-coin-sound">${icon('bell', 15)} Coin chime</button>
       </div>
-      <p class="card-muted-text" style="margin-top:9px;font-size:12px;">
-        ${escapeHTML(lastSentText)} Local reminders run when the app opens or in the background on Android Chrome (no cloud push server).
-      </p>
+      ${remSettings.lastSentAt ? `<p class="card-muted-text" style="margin-top:8px;font-size:12px;">${escapeHTML(lastSentText)}</p>` : ''}
     </div>
 
     <div class="card">
-      <h2 class="card-title">Backup &amp; Export</h2>
+      <h2 class="card-title">Backup</h2>
       <div class="action-stack">
-        <button type="button" class="btn btn-primary btn-block" data-action="export-json">${icon('download', 17)} Export JSON backup (exact restore)</button>
-        <button type="button" class="btn btn-block" data-action="export-csv">${icon('share', 17)} Export CSV (spreadsheets)</button>
-        <button type="button" class="btn btn-block" data-action="import-json">${icon('upload', 17)} Import JSON backup</button>
+        <button type="button" class="btn btn-primary btn-block" data-action="export-json">${icon('download', 17)} Export JSON</button>
+        <button type="button" class="btn btn-block" data-action="export-csv">${icon('share', 17)} Export CSV</button>
+        <button type="button" class="btn btn-block" data-action="import-json">${icon('upload', 17)} Import JSON</button>
       </div>
-    </div>
-
-    <div class="card">
-      <h2 class="card-title">Install on your phone</h2>
-      ${installBtnHTML}
-      <p class="card-muted-text" style="margin-top:${installBtnHTML ? '12px' : '0'};"><strong style="color:var(--text-primary)">Android Chrome</strong></p>
-      <ol class="install-steps">
-        <li>Tap the 3-dot menu in Chrome (top-right).</li>
-        <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
-        <li>Confirm to launch full-screen offline anytime.</li>
-      </ol>
-      <p class="card-muted-text" style="margin-top:10px;"><strong style="color:var(--text-primary)">iOS Safari</strong></p>
-      <ol class="install-steps">
-        <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
-        <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
-        <li>Tap <strong>Add</strong> — works 100% offline in standalone mode.</li>
-      </ol>
     </div>
 
     <div class="card">
       <h2 class="card-title">
-        <span>Privacy &amp; Security</span>
-        <span class="local-badge">v1.4.0</span>
+        <span>Privacy</span>
+        <span class="local-badge">v1.4.1</span>
       </h2>
-      <p class="card-muted-text" style="margin-bottom:10px;">
-        Strict CSP (<code style="font-size:12px;">script-src 'self'</code>), CSV formula protection, 5 MB import limit, and zero telemetry or cloud servers.
-      </p>
-      <button type="button" class="btn btn-sm btn-block" data-action="open-privacy">${icon('shield', 15)} View Privacy Policy &amp; Safety Info</button>
+      <button type="button" class="btn btn-sm btn-block" data-action="open-privacy">${icon('shield', 15)} Privacy &amp; Security</button>
     </div>
 
     <div class="card" style="border-color:var(--danger-border);">
-      <h2 class="card-title text-rose">Danger Zone</h2>
-      <p class="card-muted-text" style="margin-bottom:10px;">Export a JSON backup first. Clearing wipes all expenses, udhaar, and people from this device.</p>
       <button type="button" class="btn btn-danger btn-block" data-action="clear-data-start">${icon('trash', 16)} Clear Local Data</button>
     </div>
   `;
@@ -968,7 +936,7 @@ function openExpenseSheet(existing = null) {
     </div>
 
     <div class="form-row">
-      <input type="text" class="field-input" id="exp-note" placeholder="Short note (optional)" maxlength="120" value="${escapeHTML(noteVal)}" enterkeyhint="done" />
+      <input type="text" class="field-input" id="exp-note" placeholder="Note" maxlength="120" value="${escapeHTML(noteVal)}" enterkeyhint="done" />
       <input type="date" class="field-input tabular" id="exp-date" value="${escapeHTML(dateVal)}" aria-label="Date" />
     </div>
 
@@ -1076,12 +1044,12 @@ function openUdhaarSheet({ personId = null, existing = null } = {}) {
 
     <div>
       <label class="field-label" for="udhaar-person-name">Person name</label>
-      <input type="text" class="field-input" id="udhaar-person-name" placeholder="e.g., Rahul, Amit, Didi" maxlength="60" value="${escapeHTML(selectedPerson ? selectedPerson.name : '')}" autocomplete="off" />
+      <input type="text" class="field-input" id="udhaar-person-name" placeholder="Name" maxlength="60" value="${escapeHTML(selectedPerson ? selectedPerson.name : '')}" autocomplete="off" />
     </div>
     ${peopleChips}
 
     <div class="form-row">
-      <input type="text" class="field-input" id="udhaar-note" placeholder="Note (optional)" maxlength="120" value="${escapeHTML(noteVal)}" enterkeyhint="done" />
+      <input type="text" class="field-input" id="udhaar-note" placeholder="Note" maxlength="120" value="${escapeHTML(noteVal)}" enterkeyhint="done" />
       <input type="date" class="field-input tabular" id="udhaar-date" value="${escapeHTML(dateVal)}" aria-label="Date" />
     </div>
 
