@@ -4,7 +4,7 @@
  * Handles local notification clicks & optional Periodic Background Sync.
  */
 
-const CACHE_VERSION = 'kharcha-udhaar-shell-v10';
+const CACHE_VERSION = 'kharcha-udhaar-shell-v11';
 const APP_SHELL = [
   './',
   './index.html',
