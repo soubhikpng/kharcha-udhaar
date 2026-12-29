@@ -54,15 +54,16 @@ jobs:
       - name: Publish public GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.4.0' }}
-          name: "Kharcha & Udhaar v1.4.0 (iPhone Liquid Glass + Coin Sound)"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.5.0' }}
+          name: "Kharcha & Udhaar v1.5.0 (Clean iOS Wallet UI)"
           body: |
             100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app.
 
-            ### What's New in v1.4.0
-            - **iPhone Liquid Glass UI:** True frosted translucent glass (`blur(28px) saturate(190%)`), luminous emerald/teal/cyan aurora mesh backdrop, specular rim highlights, and floating iOS capsule bottom dock.
-            - **No More Stale Cache:** Switched Service Worker to network-first with full offline fallback + cache-busted asset URLs.
-            - Includes custom **coin_chime.wav** notification sound, bold modern icons, custom 2D logo, and full security hardening.
+            ### What's New in v1.5.0
+            - Clean OLED dark & crisp iOS grouped light canvas (removed noisy background blobs).
+            - Frosted glass strictly on floating chrome (header, capsule tab bar, sheets).
+            - Minimal copy & zero dummy data.
+            - Includes custom **coin_chime.wav** notification sound, custom 2D logo, and security hardening.
 
             ### Download & Install
             Download **`Kharcha-Udhaar.apk`** below and open it on your Android phone. Allow Notification permission when prompted.

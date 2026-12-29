@@ -744,7 +744,7 @@ async function renderVault() {
     <div class="card">
       <h2 class="card-title">
         <span>Privacy</span>
-        <span class="local-badge">v1.4.1</span>
+        <span class="local-badge">v1.5.0</span>
       </h2>
       <button type="button" class="btn btn-sm btn-block" data-action="open-privacy">${icon('shield', 15)} Privacy &amp; Security</button>
     </div>
