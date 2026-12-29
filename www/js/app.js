@@ -771,7 +771,7 @@ async function renderVault() {
     <div class="card">
       <h2 class="card-title">
         <span>Privacy &amp; Security</span>
-        <span class="local-badge">v1.3.0</span>
+        <span class="local-badge">v1.4.0</span>
       </h2>
       <p class="card-muted-text" style="margin-bottom:10px;">
         Strict CSP (<code style="font-size:12px;">script-src 'self'</code>), CSV formula protection, 5 MB import limit, and zero telemetry or cloud servers.

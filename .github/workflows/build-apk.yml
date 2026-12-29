@@ -54,16 +54,15 @@ jobs:
       - name: Publish public GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.3.0' }}
-          name: "Kharcha & Udhaar v1.3.0 (Glassmorphic + Coin Sound + Bold Icons)"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.4.0' }}
+          name: "Kharcha & Udhaar v1.4.0 (iPhone Liquid Glass + Coin Sound)"
           body: |
             100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app.
 
-            ### What's New in v1.3.0
-            - **Glassmorphic UI Redesign (Dark & Light):** Frosted translucent glass cards, ambient light backdrop, specular borders, and floating bottom glass dock.
-            - **Signature Coin Notification Sound:** Custom metallic double-chime (`coin_chime.wav`) wired to a dedicated Android notification channel (`kharcha_udhaar_cash_v1`) + subtle in-app audio feedback.
-            - **Bigger Modern Icons:** Larger `44px` squircle category/person tiles, bolder `24px` dock icons, and `62px` floating `+` button.
-            - Includes all **v1.2.0** custom 2D logo + **v1.1.0** security hardening & CI tests.
+            ### What's New in v1.4.0
+            - **iPhone Liquid Glass UI:** True frosted translucent glass (`blur(28px) saturate(190%)`), luminous emerald/teal/cyan aurora mesh backdrop, specular rim highlights, and floating iOS capsule bottom dock.
+            - **No More Stale Cache:** Switched Service Worker to network-first with full offline fallback + cache-busted asset URLs.
+            - Includes custom **coin_chime.wav** notification sound, bold modern icons, custom 2D logo, and full security hardening.
 
             ### Download & Install
             Download **`Kharcha-Udhaar.apk`** below and open it on your Android phone. Allow Notification permission when prompted.

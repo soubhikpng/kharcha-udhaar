@@ -4,7 +4,7 @@
  * Handles local notification clicks & optional Periodic Background Sync.
  */
 
-const CACHE_VERSION = 'kharcha-udhaar-shell-v7';
+const CACHE_VERSION = 'kharcha-udhaar-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,25 +52,25 @@ self.addEventListener('fetch', (event) => {
   // Strictly same-origin only; never cache or intercept external URLs
   if (url.origin !== self.location.origin) return;
 
+  // Network-first for app-shell code/styles so updates show immediately while staying 100% offline-capable
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(req)
-        .then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => {
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
           if (req.mode === 'navigate') {
             return caches.match('./index.html');
           }
           return new Response('Offline', { status: 503, statusText: 'Offline' });
-        });
-    })
+        })
+      )
   );
 });
 
