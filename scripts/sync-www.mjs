@@ -11,6 +11,7 @@ const copyItems = [
   'sw.js',
   'js',
   'icons',
+  'assets',
 ];
 
 fs.rmSync(www, { recursive: true, force: true });

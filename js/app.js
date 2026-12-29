@@ -34,6 +34,7 @@ import {
   getPermissionState,
   getReminderSettings,
   isNativeCapacitor,
+  playCoinChime,
   refreshPermissionState,
   registerPeriodicSync,
   requestAndEnableReminders,
@@ -318,7 +319,7 @@ function renderKharcha() {
   if (monthItems.length === 0) {
     listHTML = `
       <div class="empty-state">
-        <div class="empty-icon">${icon('wallet', 22)}</div>
+        <div class="empty-icon">${icon('wallet', 28)}</div>
         <h2 class="empty-title">No kharcha in ${escapeHTML(formatMonthLabel(state.month))}</h2>
         <p class="empty-desc">Tap + to log your first chai, auto, or rashan expense in 2 taps.</p>
         <button type="button" class="btn btn-primary btn-sm" data-action="open-add-expense">${icon('plus', 16)} Add expense</button>
@@ -349,7 +350,7 @@ function renderKharcha() {
                 <div class="swipe-row" data-swipe-id="${escapeHTML(e.id)}" data-swipe-type="expense">
                   <div class="swipe-bg">${icon('trash', 15)} Delete</div>
                   <button type="button" class="entry-row" data-edit-expense="${escapeHTML(e.id)}">
-                    <span class="entry-icon" style="color:${cat.color}">${icon(cat.id, 18)}</span>
+                    <span class="entry-icon" style="color:${cat.color};background:${cat.color}1a;border-color:${cat.color}33">${icon(cat.id, 22)}</span>
                     <span class="entry-main">
                       <span class="entry-title" style="display:block">${title}</span>
                       <span class="entry-meta" style="display:block">${meta}</span>
@@ -436,7 +437,7 @@ function renderUdhaar() {
   if (peopleList.length === 0) {
     peopleHTML = `
       <div class="empty-state">
-        <div class="empty-icon">${icon('users', 22)}</div>
+        <div class="empty-icon">${icon('users', 28)}</div>
         <h2 class="empty-title">No udhaar ledger yet</h2>
         <p class="empty-desc">Track money given (Lena) or borrowed (Dena) per person. Balances calculate to the exact paisa.</p>
         <button type="button" class="btn btn-primary btn-sm" data-action="open-add-udhaar">${icon('plus', 16)} Add udhaar</button>
@@ -734,6 +735,7 @@ async function renderVault() {
           </select>
           <button type="button" class="btn btn-sm" data-action="send-test-reminder" style="min-height:44px;white-space:nowrap;">Test now</button>
         </div>
+        <button type="button" class="btn btn-sm btn-ghost btn-block" data-action="play-coin-sound">${icon('bell', 15)} Preview coin chime sound</button>
       </div>
       <p class="card-muted-text" style="margin-top:9px;font-size:12px;">
         ${escapeHTML(lastSentText)} Local reminders run when the app opens or in the background on Android Chrome (no cloud push server).
@@ -769,7 +771,7 @@ async function renderVault() {
     <div class="card">
       <h2 class="card-title">
         <span>Privacy &amp; Security</span>
-        <span class="local-badge">v1.1.0</span>
+        <span class="local-badge">v1.3.0</span>
       </h2>
       <p class="card-muted-text" style="margin-bottom:10px;">
         Strict CSP (<code style="font-size:12px;">script-src 'self'</code>), CSV formula protection, 5 MB import limit, and zero telemetry or cloud servers.
@@ -1025,6 +1027,7 @@ async function saveExpense(existing) {
     await db.putExpense(record);
     closeSheet();
     await reloadData();
+    playCoinChime();
     toast(existing ? 'Expense updated' : `Saved ${formatPaise(paise)}`, 'success');
   } finally {
     state.isSaving = false;
@@ -1157,6 +1160,7 @@ async function saveUdhaar(existing) {
     await db.putUdhaar(record);
     closeSheet();
     await reloadData();
+    playCoinChime();
     toast(existing ? 'Udhaar updated' : `Saved for ${person.name}`, 'success');
   } finally {
     state.isSaving = false;
@@ -1258,6 +1262,7 @@ function openPersonSheet(personId) {
       await db.putUdhaar(settleRec);
       await reloadData();
       openPersonSheet(person.id);
+      playCoinChime();
       toast(`${person.name} marked settled`, 'success');
     });
   }
@@ -1578,6 +1583,9 @@ function setupEvents() {
       }
       toast('Reminders turned off');
       renderVault();
+    } else if (action === 'play-coin-sound') {
+      playCoinChime();
+      toast('Coin chime played');
     } else if (action === 'send-test-reminder') {
       if (getPermissionState() !== 'granted') {
         const res = await requestAndEnableReminders(24);

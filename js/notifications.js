@@ -11,6 +11,48 @@ import { formatPaise } from './money.js';
 
 export const REMINDER_META_KEY = 'udhaar_reminders_v1';
 const NATIVE_NOTIF_ID = 202701;
+const NATIVE_CHANNEL_ID = 'kharcha_udhaar_cash_v1';
+let channelReady = false;
+let chimeAudio = null;
+
+/**
+ * Play the signature metallic coin double-chime sound in-app (PWA / Web / APK UI).
+ */
+export function playCoinChime() {
+  try {
+    if (!chimeAudio) {
+      chimeAudio = new Audio('./assets/coin_chime.wav');
+      chimeAudio.volume = 0.65;
+    }
+    chimeAudio.currentTime = 0;
+    const p = chimeAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch {
+    // Ignore autoplay blocks silently
+  }
+}
+
+/**
+ * Ensure dedicated Android notification channel exists with custom coin_chime.wav sound.
+ */
+export async function ensureNativeChannel() {
+  const native = getNativePlugin();
+  if (!native || channelReady || typeof native.createChannel !== 'function') return;
+  try {
+    await native.createChannel({
+      id: NATIVE_CHANNEL_ID,
+      name: 'Udhaar Cash Reminders',
+      description: 'Coin chime alerts for pending Lena hai and Dena hai balances',
+      importance: 5,
+      visibility: 1,
+      sound: 'coin_chime.wav',
+      vibration: true,
+    });
+    channelReady = true;
+  } catch {
+    // Ignore if unsupported
+  }
+}
 
 export const DEFAULT_REMINDER_SETTINGS = {
   enabled: false,
@@ -151,6 +193,7 @@ export function buildUdhaarReminderPayload(people, udhaar) {
 export async function syncNativeSchedule(people, udhaar) {
   const native = getNativePlugin();
   if (!native) return false;
+  await ensureNativeChannel();
 
   const settings = await getReminderSettings();
   const perm = await refreshPermissionState();
@@ -191,6 +234,8 @@ export async function syncNativeSchedule(people, udhaar) {
         id: NATIVE_NOTIF_ID + i,
         title: payload.title,
         body: payload.body,
+        channelId: NATIVE_CHANNEL_ID,
+        sound: 'coin_chime.wav',
         schedule: {
           at: new Date(Date.now() + i * settings.intervalHours * 60 * 60 * 1000),
           allowWhileIdle: true,
@@ -213,6 +258,8 @@ export async function syncNativeSchedule(people, udhaar) {
         id: NATIVE_NOTIF_ID,
         title: payload.title,
         body: payload.body,
+        channelId: NATIVE_CHANNEL_ID,
+        sound: 'coin_chime.wav',
         schedule,
         extra: { tab: 'udhaar' },
       },
@@ -227,6 +274,7 @@ export async function syncNativeSchedule(people, udhaar) {
 export async function displayLocalNotification({ title, body, tag = 'kharcha-udhaar', url = './?tab=udhaar' }) {
   const native = getNativePlugin();
   if (native) {
+    await ensureNativeChannel();
     const perm = await refreshPermissionState();
     if (perm !== 'granted') return false;
     try {
@@ -236,6 +284,8 @@ export async function displayLocalNotification({ title, body, tag = 'kharcha-udh
             id: Math.floor(Date.now() % 100000) + 50000,
             title,
             body,
+            channelId: NATIVE_CHANNEL_ID,
+            sound: 'coin_chime.wav',
             schedule: { at: new Date(Date.now() + 800), allowWhileIdle: true },
             extra: { tab: 'udhaar' },
           },
@@ -263,6 +313,7 @@ export async function displayLocalNotification({ title, body, tag = 'kharcha-udh
       const reg = await navigator.serviceWorker.getRegistration('./');
       if (reg && typeof reg.showNotification === 'function') {
         await reg.showNotification(title, options);
+        playCoinChime();
         return true;
       }
     }

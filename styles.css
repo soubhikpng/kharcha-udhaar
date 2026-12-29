@@ -1,52 +1,97 @@
 /* ============================================================
-   Kharcha & Udhaar — Design System & Mobile-Native Styles
-   High-contrast dark obsidian with emerald & teal accents.
+   Kharcha & Udhaar — v1.3.0 Glassmorphic Modern Design System
+   Frosted smoked glass (dark) & milk glass (light) with bold
+   rounded Gen-Z icons and disciplined 4px spacing rhythm.
    Zero external assets.
    ============================================================ */
 
 :root {
-  --bg-backdrop: #040607;
-  --bg-void: #070a0b;
-  --bg-surface: #0f1517;
-  --bg-surface-2: #161f22;
-  --bg-surface-3: #1f2b2f;
+  --bg-backdrop: #030506;
+  --bg-void: #06090a;
+  --glass-bg: rgba(18, 26, 29, 0.62);
+  --glass-bg-strong: rgba(14, 21, 24, 0.80);
+  --glass-bg-soft: rgba(255, 255, 255, 0.05);
+  --glass-bg-hover: rgba(255, 255, 255, 0.09);
+  --glass-blur: blur(20px) saturate(145%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
 
-  --text-primary: #f2f7f5;
-  --text-secondary: #a2b8b3;
-  --text-muted: #7c9590;
+  --text-primary: #f3f8f6;
+  --text-secondary: #a6beb8;
+  --text-muted: #7c9791;
 
   --accent: #10b981;
   --accent-bright: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.14);
-  --accent-border: rgba(16, 185, 129, 0.34);
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent-border: rgba(52, 211, 153, 0.34);
 
   --teal: #2dd4bf;
   --teal-soft: rgba(45, 212, 191, 0.14);
 
   --danger: #f43f5e;
   --danger-bright: #fb7185;
-  --danger-soft: rgba(244, 63, 94, 0.14);
+  --danger-soft: rgba(244, 63, 94, 0.15);
   --danger-border: rgba(244, 63, 94, 0.32);
 
   --warn: #f59e0b;
   --warn-soft: rgba(245, 158, 11, 0.14);
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.32);
+  --shadow-fab: 0 12px 28px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --nav-height: 62px;
+  --nav-height: 70px;
   --max-width: 440px;
 
   color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-backdrop: #dce7e3;
+  --bg-void: #eef4f2;
+  --glass-bg: rgba(255, 255, 255, 0.70);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-bg-soft: rgba(11, 27, 24, 0.045);
+  --glass-bg-hover: rgba(11, 27, 24, 0.08);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  --border: rgba(11, 27, 24, 0.09);
+  --border-strong: rgba(11, 27, 24, 0.15);
+
+  --text-primary: #0b1b18;
+  --text-secondary: #37514c;
+  --text-muted: #526e69;
+
+  --accent: #059669;
+  --accent-bright: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.11);
+  --accent-border: rgba(5, 150, 105, 0.28);
+
+  --teal: #0f766e;
+  --teal-soft: rgba(15, 118, 110, 0.10);
+
+  --danger: #e11d48;
+  --danger-bright: #be123c;
+  --danger-soft: rgba(225, 29, 72, 0.10);
+  --danger-border: rgba(225, 29, 72, 0.28);
+
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.11);
+
+  --shadow-glass: 0 10px 28px rgba(11, 27, 24, 0.07);
+  --shadow-fab: 0 12px 26px rgba(5, 150, 105, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+  color-scheme: light;
 }
 
 *, *::before, *::after {
@@ -80,16 +125,15 @@ body {
 }
 
 ::selection {
-  background: rgba(16, 185, 129, 0.32);
+  background: rgba(16, 185, 129, 0.30);
   color: var(--text-primary);
 }
 
-/* Numbers stay rock-steady */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Mobile-native control discipline */
+/* Mobile-native controls */
 button, a, [role="button"], .chip, .nav-btn, .key-btn {
   touch-action: manipulation;
   user-select: none;
@@ -99,12 +143,11 @@ button, a, [role="button"], .chip, .nav-btn, .key-btn {
   color: inherit;
 }
 
-/* Minimum 16px on inputs to prevent iOS Safari auto-zoom */
 input, select, textarea {
   font-size: 16px;
   font-family: inherit;
   color: var(--text-primary);
-  background: var(--bg-surface-2);
+  background: var(--glass-bg-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   caret-color: var(--accent-bright);
@@ -114,7 +157,7 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
-  background: var(--bg-surface-3);
+  background: var(--glass-bg-hover);
 }
 
 input::placeholder, textarea::placeholder {
@@ -126,7 +169,6 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   outline-offset: 2px;
 }
 
-/* Scrollbars */
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -135,12 +177,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(128, 150, 145, 0.25);
   border-radius: 4px;
 }
 
 /* ============================================================
-   App Shell (9:16 mobile-first, centered column on desktop)
+   App Shell with Restrained Ambient Light Backdrop for Glass
    ============================================================ */
 
 .app-frame {
@@ -148,12 +190,21 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   width: 100%;
   max-width: var(--max-width);
   height: 100dvh;
-  background: var(--bg-void);
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(280px 260px at 92% 4%, rgba(16, 185, 129, 0.18), transparent 72%),
+    radial-gradient(260px 240px at 4% 88%, rgba(45, 212, 191, 0.13), transparent 72%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-left: 1px solid transparent;
   border-right: 1px solid transparent;
+}
+
+[data-theme="light"] .app-frame {
+  background-image:
+    radial-gradient(300px 280px at 92% 4%, rgba(16, 185, 129, 0.16), transparent 72%),
+    radial-gradient(280px 260px at 4% 88%, rgba(45, 212, 191, 0.14), transparent 72%);
 }
 
 @media (min-width: 460px) {
@@ -169,14 +220,15 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   border-bottom: 1px solid var(--danger-border);
   color: var(--danger-bright);
   font-size: 13px;
-  line-height: 1.4;
 }
 
-/* Top Header */
+/* Frosted Glass Top Header */
 .app-header {
   flex: 0 0 auto;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-  background: var(--bg-void);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--border);
   z-index: 10;
 }
@@ -186,7 +238,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 36px;
+  min-height: 40px;
 }
 
 .brand-group {
@@ -198,8 +250,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 .app-title {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 21px;
+  font-weight: 600;
   letter-spacing: -0.025em;
   color: var(--text-primary);
   white-space: nowrap;
@@ -209,14 +261,13 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border: 1px solid var(--accent-border);
   color: var(--accent-bright);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -224,10 +275,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: var(--bg-surface);
+  background: var(--glass-bg-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  padding: 2px;
+  padding: 2px 4px;
 }
 
 .month-label {
@@ -236,7 +287,6 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   color: var(--text-primary);
   min-width: 68px;
   text-align: center;
-  padding: 0 2px;
 }
 
 .offline-pill {
@@ -248,9 +298,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   font-weight: 500;
   color: var(--warn);
   background: var(--warn-soft);
-  border: 1px solid rgba(245, 158, 11, 0.26);
+  border: 1px solid rgba(245, 158, 11, 0.28);
   border-radius: var(--radius-pill);
-  padding: 3px 10px;
+  padding: 4px 10px;
 }
 
 .offline-dot {
@@ -266,14 +316,14 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 16px calc(108px + env(safe-area-inset-bottom, 0px));
   -webkit-overflow-scrolling: touch;
 }
 
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .screen[hidden] {
@@ -285,8 +335,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -296,19 +346,19 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .icon-btn-sm {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
 }
 
 .icon-btn:active {
-  transform: scale(0.93);
-  background: var(--bg-surface-2);
+  transform: scale(0.92);
+  background: var(--glass-bg-hover);
   color: var(--text-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover {
-    background: var(--bg-surface-2);
+    background: var(--glass-bg-hover);
     color: var(--text-primary);
   }
 }
@@ -319,11 +369,14 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: 48px;
+  padding: 12px 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--bg-surface-2);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
   color: var(--text-primary);
   font-size: 14.5px;
   font-weight: 600;
@@ -337,8 +390,13 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 .btn-primary {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: rgba(255, 255, 255, 0.16);
   color: #03150e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="light"] .btn-primary {
+  color: #ffffff;
 }
 
 .btn-primary:active {
@@ -349,24 +407,27 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   background: var(--danger-soft);
   border-color: var(--danger-border);
   color: var(--danger-bright);
+  box-shadow: none;
 }
 
 .btn-danger-solid {
   background: var(--danger);
   border-color: var(--danger);
   color: #ffffff;
+  box-shadow: none;
 }
 
 .btn-ghost {
   background: transparent;
   border-color: var(--border);
   color: var(--text-secondary);
+  box-shadow: none;
 }
 
 .btn-sm {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13.5px;
   border-radius: var(--radius-sm);
 }
 
@@ -376,7 +437,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    background: var(--bg-surface-3);
+    background: var(--glass-bg-hover);
   }
   .btn-primary:hover {
     background: #14c98e;
@@ -386,15 +447,15 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   }
 }
 
-/* Primary FAB */
+/* Bigger Modern Gen-Z Floating Action Button */
 .fab {
   position: absolute;
-  right: 18px;
-  bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom, 0px));
-  width: 58px;
-  height: 58px;
-  border-radius: 18px;
-  border: none;
+  right: 20px;
+  bottom: calc(var(--nav-height) + 20px + env(safe-area-inset-bottom, 0px));
+  width: 62px;
+  height: 62px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: var(--accent);
   color: #03160f;
   display: flex;
@@ -402,37 +463,40 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   justify-content: center;
   cursor: pointer;
   z-index: 20;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+  box-shadow: var(--shadow-fab);
   transition: transform 140ms var(--ease-out), background 140ms var(--ease-out), opacity 160ms var(--ease-out);
 }
 
+[data-theme="light"] .fab {
+  color: #ffffff;
+}
+
 .fab:active {
-  transform: scale(0.93);
-  background: #0ea572;
+  transform: scale(0.92);
 }
 
 .fab.hidden-fab {
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.86);
+  transform: scale(0.84);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .fab:hover {
-    background: #14c98e;
-    transform: scale(1.03);
-  }
-}
-
-/* Bottom Navigation */
+/* Floating Glass Bottom Dock Navigation */
 .bottom-nav {
-  flex: 0 0 auto;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border);
+  height: calc(var(--nav-height) - 4px);
+  padding: 4px;
+  border-radius: 24px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
   z-index: 25;
 }
 
@@ -444,13 +508,14 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   justify-content: center;
   gap: 3px;
   border: none;
+  border-radius: 18px;
   background: transparent;
   color: var(--text-muted);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   padding: 6px 4px;
-  transition: color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  transition: color 140ms var(--ease-out), background 140ms var(--ease-out), transform 110ms var(--ease-out);
 }
 
 .nav-btn:active {
@@ -458,39 +523,33 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .nav-btn.active {
+  background: var(--accent-soft);
   color: var(--accent-bright);
-  font-weight: 600;
-}
-
-.nav-btn.active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 28px;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: var(--accent-bright);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .nav-btn:not(.active):hover {
     color: var(--text-secondary);
+    background: var(--glass-bg-soft);
   }
 }
 
 /* ============================================================
-   Surfaces & Cards (Elevation declared once: 1px border)
+   Glass Surfaces & Cards
    ============================================================ */
 
 .summary-strip {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
   border-radius: var(--radius-lg);
-  padding: 16px;
+  padding: 20px;
 }
 
 .strip-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   display: flex;
@@ -500,39 +559,42 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .strip-amount {
-  margin-top: 6px;
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  margin-top: 8px;
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
   color: var(--text-primary);
 }
 
 .strip-sub {
-  margin-top: 8px;
+  margin-top: 12px;
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
 .strip-divider {
   width: 1px;
-  height: 12px;
+  height: 14px;
   background: var(--border-strong);
 }
 
 .card {
-  background: var(--bg-surface);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
+  box-shadow: var(--glass-specular);
   border-radius: var(--radius-md);
-  padding: 14px;
+  padding: 16px;
 }
 
 .card-title {
-  margin: 0 0 10px;
-  font-size: 14px;
+  margin: 0 0 12px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
   display: flex;
@@ -545,36 +607,40 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.48;
 }
 
 /* Split Udhaar Balance Bar */
 .split-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
 .split-cell {
-  background: var(--bg-surface);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
+  box-shadow: var(--glass-specular);
   border-radius: var(--radius-md);
-  padding: 12px 13px;
+  padding: 14px 16px;
 }
 
 .split-cell-label {
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .split-cell-val {
-  margin-top: 4px;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .text-emerald { color: var(--accent-bright); }
@@ -591,25 +657,28 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 .search-wrap svg {
   position: absolute;
-  left: 12px;
+  left: 14px;
   color: var(--text-muted);
   pointer-events: none;
 }
 
 .search-input {
   width: 100%;
-  padding: 10px 36px 10px 38px;
+  padding: 12px 40px 12px 42px;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
+  box-shadow: var(--glass-specular);
   font-size: 16px;
 }
 
 .search-clear {
   position: absolute;
-  right: 6px;
-  width: 30px;
-  height: 30px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 50%;
   background: transparent;
@@ -622,7 +691,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 .chip-row {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
@@ -636,13 +705,15 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 12px;
+  gap: 6px;
+  padding: 9px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
-  background: var(--bg-surface);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: transform 110ms var(--ease-out), background 120ms var(--ease-out), border-color 120ms var(--ease-out), color 120ms var(--ease-out);
@@ -661,10 +732,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 /* Expense & People List */
 .list-group-header {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
-  padding: 6px 2px 4px;
+  padding: 8px 4px 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -673,7 +744,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 .entry-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .swipe-row {
@@ -689,11 +760,11 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 18px;
+  padding-right: 20px;
   color: var(--danger-bright);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  gap: 5px;
+  gap: 6px;
   pointer-events: none;
 }
 
@@ -701,10 +772,13 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 13px;
-  background: var(--bg-surface);
+  gap: 14px;
+  padding: 13px 14px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
+  box-shadow: var(--glass-specular);
   border-radius: var(--radius-md);
   cursor: pointer;
   text-align: left;
@@ -714,25 +788,27 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .entry-row:active {
-  background: var(--bg-surface-2);
+  background: var(--glass-bg-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .entry-row:hover {
-    background: var(--bg-surface-2);
+    background: var(--glass-bg-hover);
     border-color: var(--border-strong);
   }
 }
 
+/* Bigger Modern Gen-Z Squircle Icon Tiles */
 .entry-icon {
   flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-surface-2);
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--border);
   color: var(--accent-bright);
 }
 
@@ -742,7 +818,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .entry-title {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
@@ -751,8 +827,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .entry-meta {
-  margin-top: 1px;
-  font-size: 12px;
+  margin-top: 2px;
+  font-size: 12.5px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -762,51 +838,48 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 .entry-amount {
   flex: 0 0 auto;
   text-align: right;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
 }
 
 .person-avatar {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  background: var(--bg-surface-2);
-  color: var(--teal);
-  border: 1px solid var(--border);
-}
-
-.person-status {
-  font-size: 11px;
+  font-size: 17px;
   font-weight: 600;
-  margin-top: 2px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid rgba(45, 212, 191, 0.25);
 }
 
 /* Empty States */
 .empty-state {
-  background: var(--bg-surface);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
-  padding: 28px 20px;
+  padding: 32px 20px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .empty-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
   background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   color: var(--accent-bright);
   display: flex;
   align-items: center;
@@ -816,58 +889,62 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 
 .empty-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .empty-desc {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--text-secondary);
   max-width: 28ch;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 /* Summary Charts (Inline SVG) */
 .cat-bar-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .cat-bar-item {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .cat-bar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 13.5px;
   gap: 8px;
 }
 
 .cat-bar-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .cat-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
 }
 
 .cat-bar-svg {
   width: 100%;
-  height: 8px;
+  height: 9px;
   display: block;
+}
+
+[data-theme="light"] .cat-bar-svg rect:first-child {
+  fill: rgba(11, 27, 24, 0.08);
 }
 
 /* Vault / Settings */
@@ -878,20 +955,21 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .stat-box {
-  background: var(--bg-surface-2);
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px 8px;
+  padding: 12px 8px;
   text-align: center;
 }
 
 .stat-num {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .stat-lbl {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -899,7 +977,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 .action-stack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .install-steps {
@@ -915,13 +993,15 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 /* ============================================================
-   Bottom Sheet Modal & Fast Numeric Keypad
+   Frosted Glass Bottom Sheet Modal & Numeric Keypad
    ============================================================ */
 
 .sheet-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.68);
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 40;
   opacity: 0;
   transition: opacity 220ms var(--ease-out);
@@ -941,9 +1021,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   right: 0;
   bottom: 0;
   max-height: 92dvh;
-  background: var(--bg-surface);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
   border-top: 1px solid var(--border-strong);
-  border-radius: 22px 22px 0 0;
+  box-shadow: var(--glass-specular);
+  border-radius: 26px 26px 0 0;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -963,30 +1046,30 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 .sheet-handle {
   display: flex;
   justify-content: center;
-  padding: 10px 0 2px;
+  padding: 10px 0 4px;
   cursor: grab;
   touch-action: pan-x;
 }
 
 .sheet-handle span {
-  width: 38px;
+  width: 40px;
   height: 4px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--border-strong);
 }
 
 .sheet-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 16px 10px;
+  padding: 4px 16px 12px;
   border-bottom: 1px solid var(--border);
 }
 
 .sheet-title {
   margin: 0;
-  font-size: 16.5px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -994,21 +1077,20 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 14px 16px 18px;
+  padding: 16px 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* Amount Display + Field Groups */
 .amount-box {
-  background: var(--bg-void);
+  background: var(--glass-bg-soft);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 14px 16px;
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
 }
 
 .amount-box.focused {
@@ -1016,18 +1098,18 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .amount-currency {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
   color: var(--accent-bright);
 }
 
 .amount-display {
   flex: 1;
-  font-size: 34px;
-  font-weight: 700;
+  font-size: 36px;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-primary);
-  min-height: 40px;
+  min-height: 42px;
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1038,27 +1120,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   color: var(--text-muted);
 }
 
-.amount-real-input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  padding: 0;
-  color: var(--text-primary);
-}
-
-.amount-real-input:focus {
-  border: none;
-  background: transparent;
-}
-
-/* Category Chip Picker Grid */
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 8px;
 }
 
 .cat-pick {
@@ -1066,12 +1131,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 8px;
+  padding: 12px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--bg-surface-2);
+  background: var(--glass-bg-soft);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 110ms var(--ease-out), background 120ms var(--ease-out), border-color 120ms var(--ease-out), color 120ms var(--ease-out);
@@ -1087,12 +1152,11 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   color: var(--accent-bright);
 }
 
-/* Direction Toggle (Diya / Liya) */
 .dir-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  background: var(--bg-void);
+  background: var(--glass-bg-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 4px;
@@ -1103,9 +1167,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 8px;
+  padding: 11px 8px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   color: var(--text-secondary);
   font-size: 13.5px;
@@ -1130,42 +1194,40 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   color: var(--danger-bright);
 }
 
-/* Compact Form Row */
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 132px;
+  grid-template-columns: 1fr 136px;
   gap: 8px;
 }
 
 .field-input {
   width: 100%;
-  padding: 10px 12px;
-  min-height: 44px;
+  padding: 11px 12px;
+  min-height: 46px;
 }
 
 .field-label {
   display: block;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-secondary);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
-/* Thumb-friendly Custom Numeric Keypad */
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 8px;
   margin-top: 2px;
 }
 
 .key-btn {
-  height: 48px;
+  height: 50px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--bg-surface-2);
+  background: var(--glass-bg-soft);
   color: var(--text-primary);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -1175,15 +1237,14 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 
 .key-btn:active {
-  transform: scale(0.94);
-  background: var(--bg-surface-3);
+  transform: scale(0.93);
+  background: var(--glass-bg-hover);
 }
 
 .key-btn.key-muted {
   color: var(--text-secondary);
 }
 
-/* Validation Error Text */
 .form-error {
   font-size: 12.5px;
   color: var(--danger-bright);
@@ -1194,7 +1255,6 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   display: none;
 }
 
-/* History Rows inside Person Sheet */
 .history-list {
   display: flex;
   flex-direction: column;
@@ -1209,8 +1269,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  background: var(--bg-void);
+  padding: 12px;
+  background: var(--glass-bg-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
@@ -1220,7 +1280,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--nav-height) + 14px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--nav-height) + 20px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1234,14 +1294,16 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 11px 16px;
   border-radius: var(--radius-pill);
-  background: #172326;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-glass);
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
@@ -1263,70 +1325,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   color: var(--accent-bright);
 }
 
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
-}
-
-/* ============================================================
-   Light Theme (High-Contrast Crisp Paper & Deep Emerald)
-   ============================================================ */
-
-[data-theme="light"] {
-  --bg-backdrop: #e9efed;
-  --bg-void: #f5f8f7;
-  --bg-surface: #ffffff;
-  --bg-surface-2: #ecf2f0;
-  --bg-surface-3: #e1eae7;
-
-  --border: rgba(11, 27, 24, 0.09);
-  --border-strong: rgba(11, 27, 24, 0.16);
-
-  --text-primary: #0b1b18;
-  --text-secondary: #3b534e;
-  --text-muted: #56706b;
-
-  --accent: #059669;
-  --accent-bright: #047857;
-  --accent-soft: rgba(5, 150, 105, 0.10);
-  --accent-border: rgba(5, 150, 105, 0.30);
-
-  --teal: #0f766e;
-  --teal-soft: rgba(15, 118, 110, 0.10);
-
-  --danger: #e11d48;
-  --danger-bright: #be123c;
-  --danger-soft: rgba(225, 29, 72, 0.09);
-  --danger-border: rgba(225, 29, 72, 0.28);
-
-  --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, 0.10);
-
-  color-scheme: light;
-}
-
-[data-theme="light"] .btn-primary {
-  color: #ffffff;
-}
-
-[data-theme="light"] .fab {
-  color: #ffffff;
-  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.30);
-}
-
-[data-theme="light"] .toast {
-  background: #0f1b19;
-  color: #f2f7f5;
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-[data-theme="light"] .sheet-handle span {
-  background: rgba(11, 27, 24, 0.22);
-}
-
-[data-theme="light"] .cat-bar-svg rect:first-child {
-  fill: #e2ebe8;
 }

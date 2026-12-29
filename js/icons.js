@@ -37,8 +37,8 @@ const PATHS = {
   other: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
 };
 
-export function icon(name, size = 20, cls = '') {
+export function icon(name, size = 22, cls = '') {
   const path = PATHS[name] || PATHS.other;
   const classAttr = cls ? ` class="${cls}"` : '';
-  return `<svg${classAttr} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  return `<svg${classAttr} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 }

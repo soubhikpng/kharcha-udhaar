@@ -54,15 +54,16 @@ jobs:
       - name: Publish public GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.2.0' }}
-          name: "Kharcha & Udhaar v1.2.0 (Custom 2D Logo + Secured)"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.3.0' }}
+          name: "Kharcha & Udhaar v1.3.0 (Glassmorphic + Coin Sound + Bold Icons)"
           body: |
             100% offline-first personal daily expense (**Kharcha**) and peer debt (**Udhaar**) Android app.
 
-            ### What's New in v1.2.0
-            - Custom minimalist 2D emerald wallet & Rupee (`₹`) launcher icon + dark splash screens across Android & PWA.
-            - Includes all **v1.1.0** security hardening (strict CSP, CSV formula protection, 5 MB import limit, idempotent saves, automated CI tests).
-            - Dark & Light theme toggle + native Android offline **Udhaar Reminders**.
+            ### What's New in v1.3.0
+            - **Glassmorphic UI Redesign (Dark & Light):** Frosted translucent glass cards, ambient light backdrop, specular borders, and floating bottom glass dock.
+            - **Signature Coin Notification Sound:** Custom metallic double-chime (`coin_chime.wav`) wired to a dedicated Android notification channel (`kharcha_udhaar_cash_v1`) + subtle in-app audio feedback.
+            - **Bigger Modern Icons:** Larger `44px` squircle category/person tiles, bolder `24px` dock icons, and `62px` floating `+` button.
+            - Includes all **v1.2.0** custom 2D logo + **v1.1.0** security hardening & CI tests.
 
             ### Download & Install
             Download **`Kharcha-Udhaar.apk`** below and open it on your Android phone. Allow Notification permission when prompted.
