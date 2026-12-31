@@ -8,15 +8,15 @@
 :root {
   --bg-backdrop: #000000;
   --bg-void: #000000;
-  --surface: #141416;
-  --surface-2: #1c1c1e;
-  --surface-3: #2c2c2e;
+  --surface: #0e0e10;
+  --surface-2: #161618;
+  --surface-3: #222225;
 
-  /* iOS frosted glass strictly on floating chrome */
-  --chrome-glass: rgba(20, 20, 22, 0.78);
-  --dock-glass: rgba(28, 28, 30, 0.80);
-  --sheet-glass: rgba(28, 28, 30, 0.94);
-  --glass-blur: blur(24px) saturate(180%);
+  /* Solid pure-black minimalist chrome (zero glassmorphic blur) */
+  --chrome-glass: #000000;
+  --dock-glass: #0d0d0f;
+  --sheet-glass: #111113;
+  --glass-blur: none;
 
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
@@ -65,9 +65,9 @@
   --surface-2: #f2f2f7;
   --surface-3: #e5e5ea;
 
-  --chrome-glass: rgba(242, 242, 247, 0.80);
-  --dock-glass: rgba(255, 255, 255, 0.82);
-  --sheet-glass: rgba(255, 255, 255, 0.96);
+  --chrome-glass: #f2f2f7;
+  --dock-glass: #ffffff;
+  --sheet-glass: #ffffff;
 
   --border: rgba(0, 0, 0, 0.06);
   --border-strong: rgba(0, 0, 0, 0.11);
@@ -210,8 +210,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   flex: 0 0 auto;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
   background: var(--chrome-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--border);
   z-index: 10;
 }
@@ -485,8 +485,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   padding: 5px;
   border-radius: var(--radius-pill);
   background: var(--dock-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-dock);
   z-index: 25;
@@ -967,8 +967,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   bottom: 0;
   max-height: 90dvh;
   background: var(--sheet-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-top: 1px solid var(--border-strong);
   border-radius: 26px 26px 0 0;
   z-index: 50;
@@ -1239,8 +1239,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   padding: 10px 16px;
   border-radius: var(--radius-pill);
   background: var(--dock-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
   font-size: 13px;

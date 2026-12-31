@@ -1,6 +1,6 @@
 {
   "name": "kharcha-udhaar-pwa",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "description": "100% offline-first personal daily expense & peer debt ledger (PWA + Capacitor Android APK)",
   "scripts": {
